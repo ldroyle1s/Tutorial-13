@@ -35,12 +35,21 @@ window.addEventListener("load", function() {
 
    //Calculate the cost of the order
    calcOrder();
+
+   // Event handlers for the web form
+   orderForm.elements.model.onchange = calcOrder;
+   orderForm.elements.qty.onchange = calcOrder;
+
+   var planOptions = document.querySelectorAll('input[name="protection"]');
+   for (var i = 0; i < planOptions.length; i++) {
+      planOptions[i].onclick = calcOrder;
+   }
 });
 
 
 function calcOrder() {
    var orderForm = document.forms.orderForm;
-//! BETWEEN DOES NOT WORK
+
    // Calculate the initial cost of the order
    var mIndex = orderForm.elements.model.selectedIndex;
    var mCost = orderForm.elements.model.options[mIndex].value;
@@ -54,7 +63,7 @@ function calcOrder() {
    // Retrieve the cost of the user's protection plan
    var pCost = document.querySelector('input[name="protection"]:checked').value*quantity;
    orderForm.elements.protectionCost.value = formatNumber(pCost, 2);
-//! BETWEEN DOES NOT WORK
+
    // Calculate the order subtotal
    orderForm.elements.subtotal.value = formatNumber(initialCost + pCost, 2);
 
@@ -65,6 +74,12 @@ function calcOrder() {
    // Calculate the total cost of the total order
    var totalCost = initialCost + pCost + salesTax;
    orderForm.elements.totalCost.value = formatUSCurrency(totalCost);
+
+   // Store the order details
+   orderForm.elements.modelName.value = 
+      orderForm.elements.model.options[mIndex].text;
+   orderForm.elements.protectionName.value =
+      document.querySelector('input[name="protection"]:checked').nextSibling.nodeValue;
    
 }
 
